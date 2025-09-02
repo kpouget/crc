@@ -249,12 +249,12 @@ The server is accessible via web console at:
   {{ .ClusterConfig.WebConsoleURL }}
 
 Log in as administrator:
-  Username: {{ .ClusterConfig.AdminCredentials.Username }}
-  Password: {{ .ClusterConfig.AdminCredentials.Password }}
+  Username: <redacted>
+  Password: <redacted>
 
 Log in as user:
-  Username: {{ .ClusterConfig.DeveloperCredentials.Username }}
-  Password: {{ .ClusterConfig.DeveloperCredentials.Password }}
+  Username: <redacted>
+  Password: <redacted>
 
 Use the 'oc' command line interface:
   {{ .CommandLinePrefix }} {{ .EvalCommandLine }}
