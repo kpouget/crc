@@ -2,7 +2,7 @@ package logging
 
 import (
 	"os"
-
+	"time"
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/pflag"
 	terminal "golang.org/x/term"
@@ -13,6 +13,9 @@ var (
 	lumberjackLogger *lumberjack.Logger
 	logLevel         = defaultLogLevel()
 	Memory           = newInMemoryHook(100)
+	debug            = false
+	start_time       = time.Now().Unix()
+	previous_checkpoint = time.Now().Unix()
 )
 
 func CloseLogging() {
@@ -68,7 +71,7 @@ func DefaultLogLevel() logrus.Level {
 }
 
 func defaultLogLevel() string {
-	defaultLevel := "info"
+	defaultLevel := "debug"
 	envLogLevel := os.Getenv("CRC_LOG_LEVEL")
 	if envLogLevel != "" {
 		defaultLevel = envLogLevel
@@ -123,4 +126,14 @@ func Debug(args ...interface{}) {
 
 func Debugf(s string, args ...interface{}) {
 	logrus.Debugf(s, args...)
+}
+
+func Checkpoint(name string) {
+	now := time.Now();
+	logrus.Info("|");
+	logrus.Infof("| Checkpoint '%s' reached at %s", name, now);
+	logrus.Infof("| reached at +%ds from start, at %s", now.Unix() - start_time, now);
+	logrus.Infof("|   +%ds from previous checkpoint", now.Unix() - previous_checkpoint);
+	logrus.Info("|\n");
+	previous_checkpoint = now.Unix();
 }

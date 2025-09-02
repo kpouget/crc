@@ -36,6 +36,7 @@ func WaitForClusterStable(ctx context.Context, ip string, kubeconfigFilePath str
 			if status.IsReady() {
 				count++
 				if count == 1 {
+					logging.Checkpoint("All operators are available. Ensuring stability...");
 					logging.Info("All operators are available. Ensuring stability...")
 				} else {
 					logging.Infof("Operators are stable (%d/%d)...", count, numConsecutive)
