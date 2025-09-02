@@ -100,7 +100,10 @@ func (runner *Runner) runSSHCommand(command string, runPrivate bool) (string, st
 		logging.Debugf("Running SSH command: %s", command)
 	}
 
+	start_time := time.Now().Unix()
 	stdout, stderr, err := runner.client.Run(command)
+	end_time := time.Now().Unix()
+
 	if runPrivate {
 		if err != nil {
 			logging.Debugf("SSH command failed")
@@ -108,7 +111,16 @@ func (runner *Runner) runSSHCommand(command string, runPrivate bool) (string, st
 			logging.Debugf("SSH command succeeded")
 		}
 	} else {
-		logging.Debugf("SSH command results: err: %v, output: %s", err, string(stdout))
+		//logging.Debugf("SSH command results: err: %v, output: %s", err, string(stdout))
+	}
+
+	duration := end_time - start_time
+	if (duration >= 6) {
+		if runPrivate {
+			logging.Infof("SSH command took %ds: <hidden>", duration)
+		} else {
+			logging.Infof("SSH command took %ds: %s", duration, command)
+		}
 	}
 
 	if err != nil {

@@ -47,7 +47,7 @@ func WaitForClusterStable(ctx context.Context, ip string, kubeconfigFilePath str
 			}
 			// break if done
 			if count == numConsecutive {
-				logging.Debugf("Cluster took %s to stabilize", time.Since(startTime))
+				logging.Infof("Cluster took %s to stabilize", time.Since(startTime))
 				return nil
 			}
 		} else {

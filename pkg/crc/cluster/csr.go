@@ -13,7 +13,8 @@ import (
 )
 
 func WaitForOpenshiftResource(ctx context.Context, ocConfig oc.Config, resource string) error {
-	logging.Debugf("Waiting for availability of resource type '%s'", resource)
+	//logging.Infof("Waiting for availability of resource type '%s'", resource)
+	start_time := time.Now()
 	waitForAPIServer := func() error {
 		stdout, stderr, err := ocConfig.WithFailFast().RunOcCommand("get", resource)
 		if err != nil {
@@ -23,7 +24,12 @@ func WaitForOpenshiftResource(ctx context.Context, ocConfig oc.Config, resource 
 		logging.Debug(stdout)
 		return nil
 	}
-	return crcerrors.Retry(ctx, 80*time.Second, waitForAPIServer, time.Second)
+	err := crcerrors.Retry(ctx, 80*time.Second, waitForAPIServer, time.Second)
+	if ((start_time.Unix() - time.Now().Unix()) > 5) {
+		logging.Infof("Resource type '%s' took %s to become available", resource, time.Since(start_time));
+	}
+
+	return err;
 }
 
 func getCSRList(ctx context.Context, ocConfig oc.Config, expectedSignerName string) (*k8scerts.CertificateSigningRequestList, error) {

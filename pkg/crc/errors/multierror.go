@@ -98,10 +98,16 @@ func Retry(ctx context.Context, limit time.Duration, callback func() error, d ti
 	m := MultiError{}
 	timeLimit := time.Now().Add(limit)
 	attempt := 0
+	start_time := time.Now().Unix()
 	for time.Now().Before(timeLimit) || attempt < 2 {
 		logging.Debugf("retry loop: attempt %d", attempt)
 		err := callback()
 		if err == nil {
+			end_time := time.Now().Unix()
+			duration := end_time - start_time
+			if (attempt > 0 || duration > 5) {
+				logging.Warnf("RetryAfter finished after %d tries | %ds", attempt, duration)
+			}
 			return nil
 		}
 		attempt++
@@ -117,6 +123,9 @@ func Retry(ctx context.Context, limit time.Duration, callback func() error, d ti
 		case <-time.After(d):
 		}
 	}
-	logging.Debugf("RetryAfter timeout after %d tries", attempt)
+
+	end_time := time.Now().Unix()
+
+	logging.Warnf("RetryAfter timeout after %d tries | %ds", attempt, end_time - start_time)
 	return m
 }

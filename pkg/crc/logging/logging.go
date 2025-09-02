@@ -84,8 +84,16 @@ func AddLogLevelFlag(flagset *pflag.FlagSet) {
 	flagset.StringVar(&logLevel, "log-level", defaultLogLevel(), "log level (e.g. \"debug | info | warn | error\")")
 }
 
+func SetDebug() {
+	debug = true;
+}
+
+func SetDebugOff() {
+	debug = false;
+}
+
 func IsDebug() bool {
-	return logLevel == "debug"
+	return debug && logLevel == "debug"
 }
 
 func Info(args ...interface{}) {
@@ -121,10 +129,16 @@ func Errorf(s string, args ...interface{}) {
 }
 
 func Debug(args ...interface{}) {
+	if (!debug) {
+		return;
+	}
 	logrus.Debug(args...)
 }
 
 func Debugf(s string, args ...interface{}) {
+	if (!debug) {
+		return;
+	}
 	logrus.Debugf(s, args...)
 }
 
