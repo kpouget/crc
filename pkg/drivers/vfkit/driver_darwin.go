@@ -35,6 +35,7 @@ import (
 	"github.com/crc-org/vfkit/pkg/config"
 	"github.com/pkg/errors"
 	"github.com/shirou/gopsutil/v4/process"
+	"github.com/crc-org/crc/v2/pkg/crc/logging"
 	log "github.com/sirupsen/logrus"
 	"golang.org/x/sys/unix"
 )
@@ -115,7 +116,7 @@ func (d *Driver) resize(newSize uint64) error {
 		return err
 	}
 	if newSizeInt64 == fi.Size() {
-		log.Debugf("%s is already %d bytes", diskPath, newSize)
+		logging.Debugf("%s is already %d bytes", diskPath, newSize)
 		return nil
 	}
 	if newSizeInt64 < fi.Size() {
@@ -147,8 +148,9 @@ func (d *Driver) Create() error {
 }
 
 func startVfkit(vfkitPath string, args []string) (*os.Process, error) {
-	log.Debugf("Running %s %s", vfkitPath, strings.Join(args, " "))
+	logging.Debugf("Running %s %s", vfkitPath, strings.Join(args, " "))
 	cmd := exec.Command(vfkitPath, args...)
+	logging.Info("RUNNING", cmd)
 	cmd.Stdout = log.StandardLogger().WriterLevel(log.DebugLevel)
 	cmd.Stderr = cmd.Stdout
 	cmd.Env = os.Environ()
@@ -312,7 +314,7 @@ func (d *Driver) Start() error {
 	if err := RetryAfter(60, getIP, 2*time.Second); err != nil {
 		return fmt.Errorf("IP address never found in dhcp leases file %v", err)
 	}
-	log.Debugf("IP: %s", d.IPAddress)
+	logging.Debugf("IP: %s", d.IPAddress)
 
 	return nil
 }
@@ -346,7 +348,7 @@ func (d *Driver) Kill() error {
 func (d *Driver) Remove() error {
 	s, err := d.GetState()
 	if err != nil || s == state.Error {
-		log.Debugf("Error checking machine status: %v, assuming it has been removed already", err)
+		logging.Debugf("Error checking machine status: %v, assuming it has been removed already", err)
 	}
 	if s == state.Running {
 		if err := d.Kill(); err != nil {
@@ -366,7 +368,7 @@ func (d *Driver) UpdateConfigRaw(rawConfig []byte) error {
 
 	err = d.resize(newDriver.DiskCapacity)
 	if err != nil {
-		log.Debugf("failed to resize disk image: %v", err)
+		logging.Debugf("failed to resize disk image: %v", err)
 		return err
 	}
 	*d = newDriver
@@ -390,7 +392,7 @@ func (d *Driver) Stop() error {
 		for i := 0; i < 60; i++ {
 			time.Sleep(2 * time.Second)
 			s, _ := d.GetState()
-			log.Debugf("VM state: %s", s)
+			logging.Debugf("VM state: %s", s)
 			if s == state.Stopped {
 				_ = os.Remove(d.getPidFilePath())
 				return nil
@@ -438,7 +440,7 @@ func (d *Driver) findVfkitProcess() (*process.Process, error) {
 		return nil, errors.Wrap(err, fmt.Sprintf("cannot find pid %d", pid))
 	}
 	if p == nil {
-		log.Debugf("vfkit pid %d missing from process table", pid)
+		logging.Debugf("vfkit pid %d missing from process table", pid)
 		// return PidNotExist error?
 		return nil, nil
 	}
@@ -449,7 +451,7 @@ func (d *Driver) findVfkitProcess() (*process.Process, error) {
 	}
 	if !strings.HasPrefix(name, "vfkit") {
 		// return InvalidExecutable error?
-		log.Debugf("pid %d is stale, and is being used by %s", pid, name)
+		logging.Debugf("pid %d is stale, and is being used by %s", pid, name)
 		return nil, nil
 	}
 
@@ -490,7 +492,7 @@ func (d *Driver) recoverFromUncleanShutdown() error {
 			return errors.Wrap(err, fmt.Sprintf("removing pidFile %s", pidFile))
 		}
 	} else {
-		log.Debugf("Removed stale pid file %s...", pidFile)
+		logging.Debugf("Removed stale pid file %s...", pidFile)
 	}
 	return nil
 }
@@ -507,7 +509,7 @@ func (d *Driver) sendSignal(s syscall.Signal) error {
 func (d *Driver) supportsVirtiofs() bool {
 	supportsVirtioFS, err := darwin.AtLeast("12.0.0")
 	if err != nil {
-		log.Debugf("Not able to compare version: %v", err)
+		logging.Debugf("Not able to compare version: %v", err)
 	}
 	return supportsVirtioFS
 }
